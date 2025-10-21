@@ -1,6 +1,6 @@
 <header class="bg-white shadow-md p-4 flex justify-between items-center">
     <h1 class="text-md font-semibold">
-        <span class="text-md font-normal">DMS /</span> 
+        @yield('title_link')
         @yield('title')
     </h1>
         <div class="flex items-center space-x-4">

@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Dashboard\DashboardHardware;
+use App\Http\Controllers\Hardware\HardwareController;
 use App\Http\Controllers\Documents\DocumentController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\ManageUsers\ManageUsersController;
@@ -26,8 +28,20 @@ Route::prefix('auth')->name('auth.')->group(function(){
     Route::post('/user/logout', [LoginController::class, 'logout'])->name('logout');
 });
 
+
+
 // ====================================== DASHBOARD
 Route::middleware(['auth'])->prefix('dashboard')->name('dashboard.')->group(function() {
+
+    // PORTAL or MAIN MENU
+    Route::get('/main-menu', function(){
+        return view('main.main_menu');
+    })->name('main_menu');
+
+    Route::get('/manage-users/setting/{id}', [ManageUsersController::class, 'setting'])->name( 'setting');
+
+
+    // DASHBOARD DOCUMENTS
     Route::get('index/admin', [DashboardController::class, 'index'])->name('index_admin');
     Route::get('index/user', [DashboardController::class, 'index'])->name('index_user');
 
@@ -68,5 +82,19 @@ Route::middleware(['auth'])->prefix('dashboard')->name('dashboard.')->group(func
     Route::get('/manage-users/search', [ManageUsersController::class, 'search'])->name('manage_users_search');
 
 
-}); 
+    Route::get('/hardware-dashboard', [DashboardHardware::class, 'index'])->name('index_dashboard_hardware');
+
+    Route::get('/hardwares', [HardwareController::class, 'index'])->name('index_hardwares');    
+    Route::get('/hardware/import-hardware', [HardwareController::class, 'create'])->name('create_hardware');    
+    // MANUAL CREATE / POST
+    Route::get('/hardware/create-hardware', [HardwareController::class, 'manualCreate'])->name('manualCreate_hardware');    
+    Route::post('/hardware/store-hardware', [HardwareController::class, 'store'])->name('store_hardware');
+    
+    Route::post('/hardware/import', [HardwareController::class, 'import'])->name('import_hardware');
+    // --------------------- SEARCH
+    Route::get('/dashboard/hardwares/search', [HardwareController::class, 'search'])
+    ->name('hardwares_search');
+});
+
+
 

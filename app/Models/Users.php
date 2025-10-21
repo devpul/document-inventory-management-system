@@ -49,4 +49,10 @@ class Users extends Authenticatable
     {
         return $this->hasMany(ShareDokumen::class, 'dibagikan_oleh_id');
     }
+
+    // user hasMany hardwares
+    public function hardware()
+    {
+        return $this->hasMany(Hardware::class, 'user_id');
+    }
 }

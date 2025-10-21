@@ -8,6 +8,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Sweet Alert -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- DATATABLES -->
+  <link rel="stylesheet" href="https://cdn.datatables.net/2.3.4/css/dataTables.dataTables.css" />
+  <script src="https://cdn.datatables.net/2.3.4/js/dataTables.js"></script>
+
   <style>
     
     input, select, textarea{
@@ -31,7 +35,7 @@
     }
   </style>
 </head>
-<body class="bg-gray-100 min-h-screen overflow-x-hidden">
+<body class="bg-gray-100 min-h-screen">
   
     <!-- Wrapper -->
     <div class="flex min-h-screen">
@@ -39,8 +43,8 @@
         @if(session('welcome'))
             <script>
                 Swal.fire({
-                    icon: 'success',
-                    title: 'Halo, Selamat Datang 👋 ',
+                    iconHtml: '👋',
+                    title: 'Halo, Selamat Datang {{ ucfirst(Auth()->user()->role->nama_role) }}',
                     text: "{{ session('welcome') }}",
                     confirmButtonColor: '#8bc34a',
                     showConfirmButton: true,   // tampilkan tombol OK
@@ -89,8 +93,12 @@
             </script>
         @endif
 
-
+        {{-- Konten utama --}}
         @yield('content')
+
+
+        {{-- ✅ Stack script (semua script dari @push akan muncul di sini) --}}
+        @stack('scripts')
     </div>
 </body>
 </html>

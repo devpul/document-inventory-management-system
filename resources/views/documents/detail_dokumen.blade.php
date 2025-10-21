@@ -41,7 +41,7 @@
 
         <!-- main -->
         <main class="px-6 relative flex-grow min-h-screen">
-            <div class="bg-white shadow p-6 rounded-2xl flex flex-col-reverse gap-y-5">
+            <div class="bg-white shadow p-6 rounded-2xl flex flex-col-reverse gap-y-5 mb-20">
                 <!-- information -->
                 <div class="flex justify-between space-x-10">
                     <!-- #div1 -->
@@ -84,6 +84,12 @@
                         <div class="input-group space-y-1">
                             <label class="font-semibold">Pemilik</label>
                             <input type="text" value="{{ $dokumen->user->nama  }}" readonly 
+                            class="w-full"> 
+                        </div>
+                         <!-- -->
+                        <div class="input-group space-y-1">
+                            <label class="font-semibold">Departemen</label>
+                            <input type="text" value="{{ $dokumen->departemen->deskripsi  }}" readonly 
                             class="w-full"> 
                         </div>
                         <!-- -->
@@ -137,7 +143,7 @@
                             <!-- -->
                             <div class="input-group space-y-1">
                                 <label class="font-semibold">Email Penerima</label>
-                                <input type="text" value="{{ $dokumen->share_dokumen ? $dokumen->share_dokumen->user->email : '-' }}" readonly 
+                                <input type="text" value="{{ $dokumen->share_dokumen ? $dokumen->share_dokumen->email_tujuan : '-' }}" readonly 
                                 class="w-full"> 
                             </div>
                             <!-- -->
@@ -168,7 +174,7 @@
                                 <!-- -->
                                 <div class="input-group space-y-1">
                                     <label class="font-semibold">Tanggal Diubah</label>
-                                    <input type="text" value="{{ $dokumen->log_dokumen->tanggal_dibagikan ? $dokumen->log_dokumen->tanggal_dibagikan->format('d-m-Y h:i:s')  : '-'}}" readonly
+                                    <input type="text" value="{{ $dokumen->log_dokumen->tanggal_diubah ? $dokumen->log_dokumen->tanggal_diubah->format('d-m-Y h:i:s')  : '-'}}" readonly
                                     class="w-full">
                                 </div>
                                  <!-- -->
@@ -177,9 +183,7 @@
                                     <input type="text" value="{{ basename($dokumen->file_attachment)  }}" readonly 
                                     class="w-full"> 
                                 </div>
-                
                             </div>
-
                         </div>
                     </div>
                 </div>

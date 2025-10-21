@@ -104,6 +104,14 @@ class ManageUsersController extends Controller
         return view('kelola_users.edit_user',  compact('user'));
     }
 
+    // setting main menu
+    public function setting($id)
+    {
+        $user = Users::findOrFail($id);
+
+        return view('kelola_users.setting',  compact('user'));
+    }
+
     public function update(Request $request, $id)
     {
         $user = Users::findOrFail($id);
@@ -176,12 +184,9 @@ class ManageUsersController extends Controller
         }
     }
 
-
-
     public function drop($id)
     {   
         try{
-
             $user = Users::where('id', '=', $id)->delete();
 
             // success

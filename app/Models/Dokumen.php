@@ -23,6 +23,7 @@ class Dokumen extends Model
     protected $fillable = [
         'owner_id',
         'kategori_id',
+        'departemen_id',
         'nomor_dokumen',
         'nama_dokumen',
         'keyword',
@@ -58,6 +59,11 @@ class Dokumen extends Model
     public function share_dokumen()
     {
         return $this->hasOne(ShareDokumen::class, 'dokumen_id');
+    }
+
+    public function departemen()
+    {
+        return $this->belongsTo(Departemen::class, 'departemen_id');
     }
     
 }

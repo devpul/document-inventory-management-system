@@ -36,17 +36,21 @@
                             </div>
                             <div class="input-group flex justify-between w-[90%] items-center space-y-3">
                                 <label class="w-[40%] font-semibold">Nama Dokumen</label>
-                                <input type="text" class="w-full"  value="{{ $document->nomor_dokumen }}" readonly>
+                                <input type="text" class="w-full"  value="{{ $document->nama_dokumen }}" readonly>
                             </div>
                             <div class="input-group flex justify-between w-[90%] items-center space-y-3">
                                 <label class="w-[40%] font-semibold">Nomor Dokumen</label>
-                                <input type="text" class="w-full" value="{{ $document->nama_dokumen }}" readonly>
+                                <input type="text" class="w-full" value="{{ $document->nomor_dokumen }}" readonly>
                             </div>
                             <div class="input-group flex justify-between w-[90%] items-center space-y-3">
                                 <label class="w-[40%] font-semibold">Owner Dokumen</label>
                                 <input type="text" class="w-full" value="{{ $document->user->nama }}" readonly>
                             </div>
                             <div class="input-group flex justify-between w-[90%] items-center space-y-3">
+                                <label class="w-[40%] font-semibold">Department</label>
+                                <input type="text" class="w-full" value="{{$document->departemen->nama_departemen}} - {{ $document->departemen->deskripsi }}" readonly>
+                            </div>
+                             <div class="input-group flex justify-between w-[90%] items-center space-y-3">
                                 <label class="w-[40%] font-semibold">Status</label>
                                 <input type="text" class="w-full" value="{{ $document->status }}" readonly>
                             </div>
@@ -74,16 +78,17 @@
                                 <div class="input-group flex justify-between w-[90%] items-center mb-2">
                                     <h1 class="font-semibold w-[100%] text-center text-green-500 bg-green-200 rounded-xl p-2">Penerima</h1>
                                 </div>
-                                {{-- <div class="input-group flex justify-between w-[90%] items-center space-y-3 ">
-                                <input type="text" class="w-full"  value="" placeholder="Masukan Nama Penerima" required>      <label class="w-[40%] font-semibold">Nama Penerima</label>
-                                  
-                                </div> --}}
+
                                 <div class="input-group flex justify-between w-[90%] items-center space-y-3 ">
                                     <label class="w-[40%] font-semibold">Email Penerima</label>
                                     <input type="email" class="w-full" name="email" 
                                     placeholder="Masukan email penerima"
                                     required>
-                                    
+                                </div>
+
+                                 <div class="input-group flex justify-between w-[90%] items-center space-y-3">
+                                    <label class="w-[40%] font-semibold">Pesan</label>
+                                    <textarea name="pesan" class="w-full" placeholder="Masukan pesan kepada penerima (opsional)"></textarea>
                                 </div>
                             </div>
                         </div>

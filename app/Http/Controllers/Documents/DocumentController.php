@@ -7,10 +7,11 @@ use Carbon\Carbon;
 // import Models
 use App\Models\Users;
 use App\Models\Dokumen;
+use App\Models\Departemen;
 use App\Models\LogDokumen;
 use App\Models\ShareDokumen;
-use Illuminate\Http\Request;
 
+use Illuminate\Http\Request;
 use App\Mail\ShareDocumentMail;
 use App\Models\KategoriDokumen;
 use App\Http\Controllers\Controller;
@@ -41,8 +42,9 @@ class DocumentController extends Controller
     public function create(){
         $users = Users::with('role')->get();
         $documents = Dokumen::get();
+        $departments = Departemen::get();
         $publicUrl = null; // default kosong
-        return view ('documents.create_document', compact('publicUrl', 'users', 'documents'));
+        return view ('documents.create_document', compact('publicUrl', 'users', 'documents', 'departments'));
     }
 
     private function generateNamaDokumen($file)
@@ -63,6 +65,7 @@ class DocumentController extends Controller
 
         $validated_data = $request->validate([
             'kategori_id'       => 'required', 
+            'departemen_id'       => 'required', 
             // 'nama_dokumen'      => 'required|string|max:255', 
             'keyword'           => 'required|string', 
             'deskripsi'         => 'nullable|string', 
@@ -109,6 +112,7 @@ class DocumentController extends Controller
             $dokumen = Dokumen::create([
                 'owner_id' => (Auth()->user()->role_id == 1) ? $owner_id : $owner_id_by_admin,
                 'kategori_id' => $validated_data['kategori_id'],
+                'departemen_id' => $validated_data['departemen_id'],
                 'nama_dokumen' => $namaDokumen,
                 'nomor_dokumen' => $nomorDokumen,
                 'keyword' => $validated_data['keyword'],
@@ -117,6 +121,8 @@ class DocumentController extends Controller
                 'status' => 'draf',
                 'file_attachment' => $filePath,
             ]);
+
+            // dd($dokumen);
 
             // Logging
             LogDokumen::create([
@@ -136,14 +142,10 @@ class DocumentController extends Controller
         }
     }
 
-
-
-
-
     // ======================= PRIVATE FUNCTION (only class child can access)
     private function renderDocument($id, $filename, $view)
     {
-        $dokumen = Dokumen::with('user', 'log_dokumen', 'share_dokumen', 'kategori_dokumen')->findOrFail($id);
+        $dokumen = Dokumen::with('user', 'log_dokumen', 'share_dokumen', 'kategori_dokumen', 'departemen')->findOrFail($id);
 
         $path = storage_path('app/public/documents/' . $filename);
 
@@ -253,7 +255,6 @@ class DocumentController extends Controller
         }
     }
 
-
     public function destroy($id)
     {
         try {
@@ -346,7 +347,7 @@ class DocumentController extends Controller
 
     public function sharePage($id)
     {
-         $document = Dokumen::with('user')->findOrFail($id);
+         $document = Dokumen::with('user', 'departemen')->findOrFail($id);
         //  dd($document);
 
          return view('documents.share_document', compact('document'));
@@ -356,11 +357,15 @@ class DocumentController extends Controller
     {
         $request->validate([
             'email' => 'required|email',
+            'pesan' => 'nullable|string|max:255'
         ]);
 
         $document = Dokumen::findOrFail($id);
         $document_file = $document->file_attachment;
         $sender = auth()->user();
+
+        $pesan = $request->pesan;
+
 
         try{
             // kirim doc ke email tujuan
@@ -412,7 +417,7 @@ class DocumentController extends Controller
                 ->whereRelation('log_dokumen', 'tanggal_dihapus', '=', null);
         }
 
-        // search fix (dibungkus)
+        // search
         if ($request->filled('q')) {
             $search = $request->q;
             $query->where(function ($q) use ($search) {
@@ -420,20 +425,28 @@ class DocumentController extends Controller
                 ->orWhere('keyword', 'LIKE', "%{$search}%");
             });
         }
-        // SQL NYA :
-        // WHERE owner_id = 5
-        //   AND tanggal_dihapus IS NULL
-        //   AND (
-        //        nama_dokumen LIKE '%abc%'
-        //        OR keyword LIKE '%abc%'
-        //       )
 
-        //     // searching
-        //     if ($request->filled('q')) {
-        //         $query->where('nama_dokumen', 'LIKE', '%' . $request->q . '%')
-        //               ->orWhere('keyword', 'LIKE', '%' . $request->q . '%');
-        //     }
-        $documents = $query->orderBy('id', 'desc')->paginate(6);
+        // ✅ sorting
+        $sortBy    = $request->get('sort_by', 'id');      // default: id
+        $sortOrder = $request->get('sort_order', 'desc'); // default: terbaru duluan
+
+        // daftar kolom yang boleh diurutkan
+        $allowedSorts = [
+            'id',
+            'nomor_dokumen',
+            'nama_dokumen',
+            'tanggal_upload',
+            'tanggal_terbit'
+        ];
+    
+
+        if (in_array($sortBy, $allowedSorts)) {
+            $query->orderBy($sortBy, $sortOrder);
+        } else {
+            $query->orderBy('id', 'desc'); // fallback
+        }
+
+        $documents = $query->paginate(6);
 
         // modif data -> tambah badge
         $documents->getCollection()->transform(function ($doc) {
@@ -453,4 +466,65 @@ class DocumentController extends Controller
 
         return response()->json($documents);
     }
+
+
+
+    // public function search(Request $request)
+    // {
+    //     $ownerId = auth()->id();
+
+    //     if (auth()->user()->role_id == 1) {
+    //         // user: hanya miliknya
+    //         $query = Dokumen::with('user', 'log_dokumen')
+    //             ->where('owner_id', $ownerId)
+    //             ->whereRelation('log_dokumen', 'tanggal_dihapus', '=', null);
+    //     } else {
+    //         // admin: semua dokumen
+    //         $query = Dokumen::with('user', 'log_dokumen')
+    //             ->whereRelation('log_dokumen', 'tanggal_dihapus', '=', null);
+    //     }
+
+    //     // search fix (dibungkus)
+    //     if ($request->filled('q')) {
+    //         $search = $request->q;
+    //         $query->where(function ($q) use ($search) {
+    //             $q->where('nama_dokumen', 'LIKE', "%{$search}%")
+    //             ->orWhere('keyword', 'LIKE', "%{$search}%");
+    //         });
+    //     }
+    //     // SQL NYA :
+    //     // WHERE owner_id = 5
+    //     //   AND tanggal_dihapus IS NULL
+    //     //   AND (
+    //     //        nama_dokumen LIKE '%abc%'
+    //     //        OR keyword LIKE '%abc%'
+    //     //       )
+
+    //     //     // searching
+    //     //     if ($request->filled('q')) {
+    //     //         $query->where('nama_dokumen', 'LIKE', '%' . $request->q . '%')
+    //     //               ->orWhere('keyword', 'LIKE', '%' . $request->q . '%');
+    //     //     }
+    //     $documents = $query->orderBy('id', 'desc')->paginate(6);
+
+    //     // modif data -> tambah badge
+    //     $documents->getCollection()->transform(function ($doc) {
+    //         return [
+    //             'id'              => $doc->id,
+    //             'nomor_dokumen'   => $doc->nomor_dokumen,
+    //             'nama_dokumen'    => $doc->nama_dokumen,
+    //             'file_attachment' => $doc->file_attachment,
+    //             'user'            => $doc->user ? ['nama' => $doc->user->nama] : null,
+    //             'log_dokumen'     => $doc->log_dokumen ? [
+    //                                     'tanggal_dibuat' => $doc->log_dokumen->tanggal_dibuat,
+    //                                     'tanggal_diubah' => $doc->log_dokumen->tanggal_diubah,
+    //                                 ] : null,
+    //             'badge'           => getFileBadge(basename($doc->file_attachment)), // 🔥 helper dipakai di sini
+    //         ];
+    //     });
+
+    //     return response()->json($documents);
+    // }
 }
+
+
