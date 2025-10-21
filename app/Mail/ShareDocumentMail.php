@@ -24,11 +24,18 @@ class ShareDocumentMail extends Mailable
 
         // generate URL untuk diakses dari browser
         $this->url = asset('storage/documents/' . basename($document->file_attachment));
-    }
+    }   
 
     public function build()
     {
-        return $this->subject('Dokumen dibagikan kepada Anda')
+        return $this->from(auth()->user()->email, auth()->user()->nama)
+                    ->subject('Dokumen dibagikan kepada Anda')
                     ->view('emails.share_document');
     }
+
+    // public function build()
+    // {
+    //     return $this->subject('Dokumen dibagikan kepada Anda')
+    //                 ->view('emails.share_document');
+    // }
 }

@@ -16,7 +16,6 @@ class DeleteSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('log_dokumen')->delete();
-        DB::table('dokumen')->delete();
+        DB::table('hardware')->truncate();
     }
 }

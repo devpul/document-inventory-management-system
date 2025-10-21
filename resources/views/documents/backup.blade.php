@@ -57,7 +57,7 @@
                             <thead class="text-center" id="documentTableHead">
                                 <tr class="text-center" id="thead">
                                     <th class="p-3">ID</th>
-                                    <th class="p-3">No. Dokumen</th>
+                                    <th class="p-3">#</th>
                                     <th class="p-3 ">Owner</th>
                                     <th class="p-3">Nama Dokumen</th>
                                     <th class="p-3">Tipe</th>

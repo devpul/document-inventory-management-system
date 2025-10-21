@@ -15,39 +15,62 @@
         <!-- Sub-Header -->
         <div class="bg-transparent py-0 px-4 flex justify-between items-center mb-4">
             <h1 class="text-2xl font-semibold">Documents</h1>
-            <div class="flex items-center space-x-3">
-                <a href="{{ route('dashboard.document_create') }}"
-                   class="border border-blue-600 py-2 px-5 rounded-lg text-white bg-blue-600 font-semibold cursor-pointer hover:bg-blue-700 hover:transition duration-300">
-                   Buat Dokumen
-                </a>
-            </div>
+            <a href="{{ route('dashboard.document_create') }}" class="bg-blue-600 gap-x-2 py-2 px-5 rounded-lg flex border border-blue-600   text-white  font-semibold cursor-pointer hover:bg-blue-700 hover:transition duration-300">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+                    <path fill-rule="evenodd" d="M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5h-6.75v6.75a.75.75 0 0 1-1.5 0v-6.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
+                </svg>
+
+                <div class="font-semibold">
+                    Add Document
+                </div>
+            </a>
         </div>
 
         <!-- Search + Table (AJAX) -->
         <div class="bg-white shadow p-4 rounded-2xl mb-6 ">
             <!-- Search Input -->
-            <div class="flex items-center space-x-4 relative  mb-4 w-[400px]" id="divSearch">
-                <input id="searchInput" type="text" 
-                placeholder="Cari dokumen berdasarkan nama dokumen atau tag"
-                class="w-full rounded-lg px-10 py-2 text-sm border-2 focus:border-blue-400" />
+            <div class="flex justify-between items-center">
+                <div class="flex items-center relative" id="divSearch">
+                    <input id="searchInput" type="text" 
+                    placeholder="Cari dokumen berdasarkan nama dokumen atau tag"
+                    class="w-[400px] rounded-lg mt-2  text-sm border-2 focus:border-blue-400" />
 
-                <div class="absolute right-3 text-gray-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" 
-                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" 
-                            d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 
-                            5.196 5.196a7.5 7.5 0 0 0 
-                            10.607 10.607Z" />
-                    </svg>
+                    <div class="absolute right-3 text-gray-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" 
+                            viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" 
+                                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 
+                                5.196 5.196a7.5 7.5 0 0 0 
+                                10.607 10.607Z" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- filter -->
+                <div class="flex items-center">
+                    <label for="sortBy" class="mb-4">Filter</label>
+                    <select id="sortBy" class="w-[200px] rounded-lg mb-4 ml-3">
+                        <option value="nomor_dokumen">No Document</option>
+                        <option value="nama_dokumen">Document Name</option>
+                        <option value="tanggal_dibuat">Upload Date</option>
+                        <option value="tanggal_terbit">Publish Date</option>
+                    </select>
+
+                    <select id="sortOrder" class="w-[150px] rounded-lg mb-4 ml-3">
+                        <option value="asc">Ascending</option>
+                        <option value="desc">Descending</option>
+                    </select>
                 </div>
             </div>
-
-            <table class="w-full border-collapse">
-                <thead id="documentTableHead"></thead>
-                <tbody id="documentTableBody" class="text-center">
-                    {{-- isi tabel akan diisi lewat AJAX --}}
-                </tbody>
-            </table>
+            
+            {{-- <div class="min-h-screen"> --}}
+                <table class="w-full border-collapse">
+                    <thead id="documentTableHead"></thead>
+                    <tbody id="documentTableBody" class="text-center">
+                        {{-- isi tabel akan diisi lewat AJAX --}}
+                    </tbody>
+                </table>
+            {{-- </div> --}}
 
             <!-- Pagination -->
             <div id="pagination" class="mb-4 mt-10 flex space-x-2 justify-center"></div>
@@ -68,8 +91,8 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
 $(document).ready(function () {
-    const route_download = "{{ route('dashboard.document_download', [':id', ':filename']) }}"
-    const route_detail = "{{ route('dashboard.document_detail', [':id', ':filename']) }}"
+    const route_download = "{{ route('dashboard.document_download', [':id', ':filename']) }}";
+    const route_detail = "{{ route('dashboard.document_detail', [':id', ':filename']) }}";
     const route_edit   = "{{ route('dashboard.document_edit', [':id', ':filename']) }}";
     const route_share  = "{{ route('dashboard.document_share_page', ':id') }}";
     const route_delete = "{{ route('dashboard.document_delete', ':id') }}";
@@ -78,27 +101,35 @@ $(document).ready(function () {
     let query = "";
 
     function fetchDocuments(page = 1, q = "") {
+        // ambil nilai sort dari element
+        let sortBy    = $("#sortBy").val() || 'id';
+        let sortOrder = $("#sortOrder").val() || 'desc';
+
+        // debug quick check (buka console untuk melihat)
+        console.log("fetchDocuments ->", {page, q, sortBy, sortOrder});
+
         $.ajax({
-            url: "{{ route('dashboard.documents.search') }}", // controller filter by auth()->id()
+            url: "{{ route('dashboard.documents.search') }}",
             type: "GET",
-            data: { page: page, q: q },
+            data: { page: page, q: q, sort_by: sortBy, sort_order: sortOrder },
             success: function (res) {
                 let rows = "";
                 let thead = `
                     <tr class="text-center">
                         <th class="p-3">#</th>
-                        <th class="p-3">No. Dokumen</th>
+                        <th class="p-3">No. Document</th>
                         <th class="p-3">Owner</th>
-                        <th class="p-3">Nama Dokumen</th>
-                        <th class="p-3">Tipe</th>
-                      
-                        <th class="p-3">Tanggal Upload</th>
+                        <th class="p-3">Document Name</th>
+                        <th class="p-3">Type</th>
+                        <th class="p-3">Upload Date</th>
                         <th class="p-3">Aksi</th>
                     </tr>`;
 
                 if (res.data.length > 0) {
+                    // show pagination if hidden
+                    $("#pagination").show();
+
                     $.each(res.data, function (i, doc) {
-                        // nomor
                         let nomor = res.from + i;
 
                         let downloadUrl = route_download
@@ -114,9 +145,7 @@ $(document).ready(function () {
                             .replace(':filename', doc.file_attachment.split('/').pop());
 
                         let shareUrl = route_share.replace(':id', doc.id);
-
                         let deleteUrl = route_delete.replace(':id', doc.id);
-
 
                         rows += `
                             <tr class="border-t hover:bg-gray-100">
@@ -124,11 +153,16 @@ $(document).ready(function () {
                                 <td class="px-5 py-3">${doc.nomor_dokumen}</td>
                                 <td class="px-5 py-3">${doc.user ? doc.user.nama : '-'}</td>
                                 <td class="px-5 py-3">${doc.nama_dokumen}</td>
-                                <td class="px-5 py-3">
-                                    ${doc.badge}
+                                <td class="px-5 py-3">${doc.badge}</td>
+                               <td class="px-5 py-3">
+                                    ${doc.log_dokumen?.tanggal_dibuat 
+                                        ? new Date(doc.log_dokumen.tanggal_dibuat).toLocaleDateString("id-ID", {
+                                            day: "2-digit",
+                                            month: "2-digit",
+                                            year: "numeric"
+                                        }) 
+                                        : '-'}
                                 </td>
-                                
-                                <td class="px-5 py-3">${doc.log_dokumen?.tanggal_dibuat ? new Date(doc.log_dokumen.tanggal_dibuat).toLocaleDateString() : '-'}</td>
                                 <td class="px-5 py-3">
                                     <div class="flex space-x-2 justify-center">
 
@@ -141,7 +175,7 @@ $(document).ready(function () {
                                             </div>    
                                         </a>
 
-                                        <!-- DETAIL (BELOM) --> 
+                                        <!-- DETAIL --> 
                                         <a href="${detailUrl}">
                                             <div class="bg-gray-200 border flex items-center rounded-full p-2  hover:bg-gray-300 text-gray-600">
                                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5">
@@ -187,8 +221,6 @@ $(document).ready(function () {
                             </tr>`;
                     });
                 } else {
-                    // DISABLE search kalau tidak ada dokumen
-                    // $("#searchInput").prop("disabled", true).val(""); 
                     rows = `<tr><td colspan="8" class="py-20 text-xl text-gray-500 font-light italic">Silahkan Buat Dokumen Terlebih Dahulu</td></tr>`;
                     $("#pagination").hide();
                 }
@@ -202,6 +234,10 @@ $(document).ready(function () {
                     pagination += `<button data-page="${i}" class="px-3 py-1 border rounded ${i == res.current_page ? 'bg-blue-600 text-white' : ''}">${i}</button>`;
                 }
                 $("#pagination").html(pagination);
+            },
+            error: function (xhr, status, err) {
+                console.error("AJAX error:", status, err, xhr.responseText);
+                alert("Terjadi error saat memuat dokumen. Cek console/network.");
             }
         });
     }
@@ -221,6 +257,15 @@ $(document).ready(function () {
         currentPage = page;
         fetchDocuments(page, query);
     });
+
+    // event filter -> harus ada di dalam document.ready
+    $("#sortBy, #sortOrder").on("change", function () {
+        // debug: cek apakah event ter-trigger
+        console.log("sort changed:", { sortBy: $("#sortBy").val(), sortOrder: $("#sortOrder").val() });
+        // reset ke halaman 1 saat ubah sort
+        fetchDocuments(1, query);
+    });
 });
 </script>
+
 @endsection

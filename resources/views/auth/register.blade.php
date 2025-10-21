@@ -34,7 +34,7 @@
                         <label for="nama" class="block text-sm font-medium text-gray-700">Nama</label>
                         <input type="nama" id="nama" name="nama" 
                         class="mt-1 w-full px-4 py-2 border rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none border-gray-300"
-                        placeholder="you@example.com" required>
+                        placeholder="Masukan nama di sini" required>
                     </div>
 
                     <!-- Email -->

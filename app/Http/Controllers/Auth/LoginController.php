@@ -30,7 +30,7 @@ class LoginController extends Controller
             
             $request->session()->regenerate();
             $user = Auth::user();
-            return redirect()->route('dashboard.index_user')->with('welcome', 'Anda Berhasil Login ke Aplikasi DMS.');
+            return redirect()->route('dashboard.main_menu')->with('welcome', 'Anda Berhasil Login ke Aplikasi DMS.');
             // $request->session()->put('nama', $user->nama);
         }
 

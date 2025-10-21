@@ -1,5 +1,5 @@
 @extends('layout')
-@section('title', 'Detail Dokumen')
+@section('title', 'Ubah Dokumen')
 
 @section('content')
     {{-- {{ dd($publicUrl, $mime, $filename, $dokumen) }} --}}
@@ -56,7 +56,7 @@
 
         <!-- main -->
         <main class="px-6 relative flex-grow min-h-screen">
-            <div class="bg-white shadow p-6 rounded-2xl flex flex-col-reverse gap-y-5">
+            <div class="bg-white shadow p-6 rounded-2xl flex flex-col-reverse gap-y-5 mb-20">
                 <!-- information -->
                 <div class="flex justify-between space-x-10">
                     <!-- #div1 -->
@@ -114,6 +114,12 @@
                         </div>
                         <!-- -->
                         <div class="input-group space-y-1">
+                            <label class="font-semibold">Departemen</label>
+                            <input type="text" value="{{ $dokumen->departemen->deskripsi  }}" readonly 
+                            class="w-full"> 
+                        </div>
+                        <!-- -->
+                        <div class="input-group space-y-1">
                             <label class="font-semibold">Deskripsi</label>
                             <input type="text" name="deskripsi" value="{{ $dokumen->deskripsi ? $dokumen->deskripsi : '' }}" placeholder="Masukan deskripsi di sini"
                             class="w-full focus:border border-blue-500 transition duration-300"> 
@@ -163,7 +169,7 @@
                             <!-- -->
                             <div class="input-group space-y-1">
                                 <label class="font-semibold">Email Penerima</label>
-                                <input type="text" value="{{ $dokumen->share_dokumen ? $dokumen->share_dokumen->user->email : '-' }}" readonly 
+                                <input type="text" value="{{ $dokumen->share_dokumen ? $dokumen->share_dokumen->email_tujuan : '-' }}" readonly 
                                 class="w-full"> 
                             </div>
                             <!-- -->

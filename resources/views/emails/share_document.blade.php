@@ -57,7 +57,17 @@
         <h2>📄 Dokumen Dibagikan</h2>
 
         <p>Halo,</p>
-        <p><b>{{ $sender->nama }}</b> telah membagikan dokumen kepada Anda.</p>
+        <!-- User -->
+        @if (Auth()->user()->role_id == 1)
+            <p><b>{{ $sender->nama }}</b> telah membagikan dokumen kepada Anda.</p>
+        @endif
+         <!-- Admin -->
+        @if (Auth()->user()->role_id == 2)
+            <p><b>{{ $sender->nama }}</b> telah membagikan dokumen kepada Anda.</p>
+        @endif
+
+        
+        <p><b>Pesan: </b> {{ request('pesan') }}</p>
 
         <p class="doc-title">{{ $document->nama_dokumen }}</p>
 

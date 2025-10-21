@@ -1,5 +1,7 @@
 @extends('layout')
-@section('title', 'Buat Dokumen')
+@section('title', 'Create Dokumen')
+
+@section('title_link', 'DMS /')
 
 @section('content')
     {{-- {{ dd($publicUrl, $mime, $filename, $dokumen) }} --}}
@@ -14,7 +16,7 @@
         <!-- sub header -->
         <section class="pt-6 px-6 items-center">
             <div class="bg-transparent px-4 flex justify-between items-center mb-6">
-                <h1 class="text-2xl font-semibold">Buat Dokumen Baru</h1>
+                <h1 class="text-2xl font-semibold">Create New Document</h1>
                 <form action="{{ route('dashboard.document_store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                 <div id="btn-group" class="flex justify-end gap-x-5 items-center">
@@ -22,103 +24,118 @@
                     <div id="btn-submit">
                         <button type="submit" onclick="return confirm('Yakin ingin membuat dokumen ini ?')"
                         class="bg-blue-500 text-white font-semibold text-center rounded px-3 py-1">
-                            Buat Dokumen
+                            Submit
                         </button>
                     </div>
                      <!-- Kembali -->
                     <a href="{{ route('dashboard.documents') }}" 
-                    class="bg-red-500 text-white font-semibold px-3 py-1 rounded">Kembali</a>
+                    class="bg-red-500 text-white font-semibold px-3 py-1 rounded">Cancel</a>
                 </div>
             </div>    
         </section>
 
         <!-- main -->
         <main class="px-6 relative flex-grow min-h-screen">
-            <div class="bg-white shadow p-6 rounded-2xl flex flex-col-reverse gap-y-5"> <!-- FLEX-COL REVERSED -->
+            <div class="bg-white shadow p-6 rounded-2xl flex flex-col-reverse gap-y-5 mb-20"> <!-- FLEX-COL REVERSED -->
                 <!-- #1 information -->
                 <div class="space-x-10 ">
-                    
                         <!-- #div1 -->
                         <div id="leftSide" class="w-full space-y-4">
-                            <!-- Nomor Dokumen -->
+                            <!-- Document Number -->
                             <div class="input-group space-y-1">
-                                <label class="font-semibold">Nomor Dokumen</label>
-                                <input type="text" placeholder="Terisi otomatis" readonly
+                                <label class="font-semibold">Document Number</label>
+                                <input type="text" placeholder="Automatically generated" readonly
                                 class="w-full focus:border border-blue-500 transition duration-300"> 
                             </div>
-                            <!-- Nama Dokumen -->
+
+                            <!-- Document Name -->
                             <div class="input-group space-y-1">
-                                <label class="font-semibold">Nama Dokumen</label>
-                                <input type="text" placeholder="Terisi otomatis" readonly
+                                <label class="font-semibold">Document Name</label>
+                                <input type="text" placeholder="Automatically generated" readonly
                                 class="w-full focus:border border-blue-500 transition duration-300"> 
                             </div>
-                            <!-- Kategori -->
+
+                            <!-- Category -->
                             <div class="input-group space-y-1 flex flex-col">
-                                <label class="font-semibold">Kategori</label>
-                                <select name="kategori_id" >
-                                    <option value="1">SOP (Standar Operasional Prosedur)</option>
-                                    <option value="2">Non-SOP (Standar Operasional Prosedur)</option>
-                                    <option value="3">IK (Instruksi Kerja)</option>
-                                    <option value="4">LPR (Laporan)</option>
+                                <label class="font-semibold">Category</label>
+                                <select name="kategori_id">
+                                    <option value="1">SOP (Standard Operating Procedure)</option>
+                                    <option value="2">Non-SOP (Standard Operating Procedure)</option>
+                                    <option value="3">IK (Work Instruction)</option>
+                                    <option value="4">LPR (Report)</option>
                                 </select>
                             </div>
 
-                            <!-- PEMILIK -->
-                            <!-- user -->
+                            <!-- Department -->
+                            <div class="input-group space-y-1 flex flex-col">
+                                <label class="font-semibold">Department</label>
+                                <select name="departemen_id">
+                                    @foreach ($departments as $departemen)
+                                        <option value="{{ $departemen->id }}">
+                                            {{ $departemen->nama_departemen }} - {{ $departemen->deskripsi }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <!-- Owner -->
                             @if( Auth()->user()->role_id == 1 )
                             <div class="input-group space-y-1 flex flex-col">
-                                <label class="font-semibold" hidden>Pemilik</label>
+                                <label class="font-semibold" hidden>Owner</label>
                                 <input type="text" name="owner_id" value="{{ Auth()->user()->id }}" readonly hidden>
                             </div>
                             @endif
-                            <!-- admin -->
+
                             @if( Auth()->user()->role_id == 2 )
                             <div class="input-group space-y-1 flex flex-col">
-                                <label class="font-semibold">Pemilik</label>
-                                <select name="owner_id" >
+                                <label class="font-semibold">Owner</label>
+                                <select name="owner_id">
                                     @foreach ($users as $user)
-                                        <option value="{{ $user->id }}">{{ $user->nama }} ({{ strtoupper($user->role->nama_role )}})</option>
+                                        <option value="{{ $user->id }}">
+                                            {{ $user->nama }} ({{ strtoupper($user->role->nama_role )}})
+                                        </option>
                                     @endforeach
                                 </select>
                             </div>
                             @endif
-                            
-                            <!-- Deskripsi -->
+
+                            <!-- Description -->
                             <div class="input-group space-y-1">
-                                <label class="font-semibold">Deskripsi Singkat</label>
-                                <textarea name="deskripsi" placeholder="Masukan deskripsi di sini (opsional)" class="w-full focus:border border-blue-500 transition duration-300"></textarea>
+                                <label class="font-semibold">Description</label>
+                                <textarea name="deskripsi" placeholder="Enter a description here (optional)" 
+                                class="w-full focus:border border-blue-500 transition duration-300"></textarea>
                             </div>
-                            <!-- Tanggal Terbit -->
+
+                            <!-- Publish Date -->
                             <div class="input-group space-y-1">
-                                <label class="font-semibold">Tanggal Terbit</label>
+                                <label class="font-semibold">Publish Date</label>
                                 <input type="date" name="tanggal_terbit" required
                                 class="w-full focus:border border-blue-500 transition duration-300"> 
                             </div>
-                            <!-- Keyword -->
+
+                            <!-- Keywords or Tags -->
                             <div class="input-group space-y-1">
-                                <label class="font-semibold">Keyword atau Tags</label>
-                                <input type="text" name="keyword" required placeholder="Masukan keyword di sini"
+                                <label class="font-semibold">Keywords or Tags</label>
+                                <input type="text" name="keyword" required 
+                                placeholder="Enter keywords or tags here"
                                 class="w-full focus:border border-blue-500 transition duration-300"> 
                             </div>
 
                             <!-- File Attachment -->
                             <div class="input-group space-y-1">
                                 <label class="font-semibold">File Attachment</label>
-                                <input type="file" name="file_attachment" required placeholder="Masukan keyword di sini"
+                                <input type="file" name="file_attachment" required
                                 class="w-full focus:border border-blue-500 transition duration-300"> 
+                                <span class="text-sm text-gray-500">Accepted file formats: PDF, DOCX, XLSX, etc.</span>
                             </div>
-                            
                         </div>
                     </form>
                 </div>
                 <!-- #2 header -->
                 <div class="bg-yellow-200 text-yellow-500 font-semibold w-full text-center py-2 px-4 text-lg">
-                    Tentang Dokumen
+                    About Document
                 </div>
             </div>
-
-            <!-- footer -->
-            @include('partials.footer')
         </main>
     </div>
 

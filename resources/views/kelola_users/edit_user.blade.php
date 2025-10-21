@@ -2,7 +2,7 @@
 @section('title', 'Ubah Data User')
 
 @section('content')
-        @include('partials.sidebar')
+        {{-- @include('partials.sidebar') --}}
         <!-- Content -->
         <div class="flex-1 flex flex-col">
             <!-- Header -->
@@ -51,20 +51,19 @@
                                     </div>
                                     
                                     <div class="name-email flex flex-col gap-y-2">
-                                        <h4 class="font-bold text-3xl text-blue-500">{{ $user->nama }}</h4>
+                                        <h4 class="font-bold text-2xl text-blue-500">{{ $user->nama }}</h4>
                                         <p class="font-semibold text-lg">{{ $user->email }}</p>
                                     </div>
                                 </div>
                                 {{-- BUTTON EDIT & CANCEL --}}
                                 <div class="flex space-x-5 items-center">
-                                    <button type="submit" class="py-2 px-10 bg-blue-500 font-semibold text-center text-white rounded">Edit</button>
-                                    
-                                    @if( auth()->user()->role_id == 1)
-                                        <a href="{{ route('dashboard.index_admin')  }}" class="py-2 px-10 bg-red-500 font-semibold text-center text-white rounded">Cancel</a>
+                                    <button type="submit" class="py-2 px-10 bg-blue-500 font-semibold text-center text-white rounded">Submit Change</button>
+                                    @if(Auth()->user()->role_id == 1)
+                                    <a href="{{ route('dashboard.index_user')  }}" class="py-2 px-10 bg-red-500 font-semibold text-center text-white rounded">Cancel</a>
                                     @endif
-                                    
-                                    @if( auth()->user()->role_id == 2)
-                                        <a href="{{ route('dashboard.manage_users') }}" class="py-2 px-10 bg-red-500 font-semibold text-center text-white rounded">Cancel</a>
+
+                                    @if(Auth()->user()->role_id == 2)
+                                    <a href="{{ route('dashboard.manage_users')  }}" class="py-2 px-10 bg-red-500 font-semibold text-center text-white rounded">Cancel</a>
                                     @endif
                                 </div>
                             </div>
@@ -96,21 +95,26 @@
                                     @endif
 
                                     <label for="nama" class=" font-bold">Nama</label>
-                                    <input type="text" name="nama" value="{{ $user->nama }}" required>
+                                    <input type="text" name="nama" value="{{ $user->nama }}" required
+                                    class="focus:border border-blue-500 transition duration-300">
                                 </div>
 
                                 <div class="form-group flex flex-col w-[50%] space-y-4">
                                      <label for="email" class="font-bold">Email</label>
-                                    <input type="email" name="email" placeholder="Masukan jika ingin ganti email (tidak disarankan)">
+                                    <input type="email" name="email" placeholder="Masukan jika ingin ganti email (tidak disarankan)"
+                                    class="focus:border border-blue-500 transition duration-300">
 
                                     <label for="password" class="font-bold">Password</label>
-                                    <input type="password" name="password" placeholder="Masukan jika ingin ganti password (minimal 6 digit!)">
+                                    <input type="password" name="password" placeholder="Masukan jika ingin ganti password (minimal 6 digit!)"
+                                    class="focus:border border-blue-500 transition duration-300">
 
                                     <label for="no_telepon" class="font-bold">No. Telepon</label>
                                     @if( is_null($user->no_telepon) )
-                                        <input type="text" name="no_telepon" placeholder="Belum di isi">
+                                        <input type="text" name="no_telepon" placeholder="Belum di isi"
+                                        class="focus:border border-blue-500 transition duration-300">
                                     @else
-                                        <input type="text" name="no_telepon" value="{{ $user->no_telepon }}">
+                                        <input type="text" name="no_telepon" value="{{ $user->no_telepon }}"
+                                        class="focus:border border-blue-500 transition duration-300">
                                     @endif 
                                 </div>
                             </div>
