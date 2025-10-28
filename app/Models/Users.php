@@ -4,8 +4,9 @@ namespace App\Models;
 // agar auth bekerja
 use App\Models\Roles;
 use App\Models\Dokumen;
-use App\Models\ShareDokumen;
+use App\Models\Software;
 
+use App\Models\ShareDokumen;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -54,5 +55,11 @@ class Users extends Authenticatable
     public function hardware()
     {
         return $this->hasMany(Hardware::class, 'user_id');
+    }
+
+    // user hasMany software
+    public function software()
+    {
+        return $this->hasMany( Software::class, 'user_id');
     }
 }

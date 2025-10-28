@@ -12,10 +12,10 @@
                         <a href="{{ route('dashboard.index_user') }}">
                             <div class="bg-white rounded-2xl py-[4rem] lg:py-[6rem] px-5 shadow hover:shadow-xl cursor-pointer transform hover:-translate-y-1 transition">
                                 <div class="flex flex-col items-center">
-                                    <svg class="w-12 h-12 text-blue-500 mb-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                                    <svg class="w-12 h-12 text-blue-500 mb-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                                     </svg>
-                                    <h2 class="font-semibold text-lg text-gray-800">Documents Dashboard</h2>
+                                    <h2 class="font-semibold text-lg text-gray-800">Document Dashboard</h2>
                                 </div>
                             </div>
                         </a>
@@ -24,10 +24,11 @@
                         <a href="{{ route('dashboard.index_dashboard_hardware', Auth()->user()->id) }}">
                             <div class="bg-white rounded-2xl py-[4rem] lg:py-[6rem] px-5 shadow hover:shadow-xl cursor-pointer transform hover:-translate-y-1 transition">
                                 <div class="flex flex-col items-center">
-                                    <svg class="w-12 h-12 text-green-500 mb-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path d="M12 4v16m8-8H4" />
+                                    <svg class="w-12 h-12 text-green-500 mb-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25" />
                                     </svg>
-                                    <h2 class="font-semibold text-lg text-gray-800">Hardwares Inventory</h2>
+
+                                    <h2 class="font-semibold text-lg text-gray-800">Hardware Inventory</h2>
                                 </div>
                             </div>
                         </a>
@@ -37,10 +38,10 @@
                         <a href="{{ route('dashboard.manage_users', Auth()->user()->id) }}">
                             <div class="bg-white rounded-2xl py-[4rem] lg:py-[6rem] px-5 shadow hover:shadow-xl cursor-pointer transform hover:-translate-y-1 transition">
                                 <div class="flex flex-col items-center">
-                                    <svg class="w-12 h-12 text-green-500 mb-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path d="M12 4v16m8-8H4" />
+                                    <svg class="w-12 h-12 text-yellow-500 mb-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
                                     </svg>
-                                    <h2 class="font-semibold text-lg text-gray-800">Manage Users</h2>
+                                    <h2 class="font-semibold text-lg text-gray-800">Manage User</h2>
                                 </div>
                             </div>
                         </a>

@@ -3,28 +3,29 @@
 namespace App\Imports;
 
 use App\Models\Hardware;
+use App\Models\HardwareSpec;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Carbon\Carbon;
 
 class HardwareImport implements ToCollection, WithHeadingRow
 {
-    public $userId;
-    public $departemenId;
-    public $kondisi;
+    protected $userId;
+    protected $departemenId;
 
-    protected $requiredColumns = [
-        'ip_address',
-        'nama_pc',
-        'jenis',
+    protected $importResult = [
+        'success' => 0,
+        'skipped' => 0,
     ];
 
-    public function __construct($userId, $departemenId, $kondisi)
+    public function __construct($userId, $departemenId)
     {
         $this->userId = $userId;
         $this->departemenId = $departemenId;
-        $this->kondisi = $kondisi;
     }
 
     public function collection(Collection $rows)
@@ -35,79 +36,124 @@ class HardwareImport implements ToCollection, WithHeadingRow
             ]);
         }
 
-        // ✅ Ambil header dari baris pertama (keys)
-        $header = array_keys($rows->first()->toArray());
+        DB::beginTransaction();
 
-        // ✅ Cek semua kolom wajib ada
-        foreach ($this->requiredColumns as $col) {
-            if (!in_array($col, $header)) {
-                throw ValidationException::withMessages([
-                    'file' => "Kolom '$col' tidak ditemukan atau salah penulisan pada header Excel!",
+        try {
+            foreach ($rows as $index => $row) {
+                // 🔹 Normalisasi key & value
+                $normalizedRow = collect($row)->mapWithKeys(function ($value, $key) {
+                    $key = strtolower(trim($key));
+                    $value = trim((string) $value);
+                    return [$key => $value === '' ? null : $value]; // kalau kosong → null
+                });
+
+                // 🔹 Ambil data
+                $deviceType = strtolower($normalizedRow['device_type'] ?? '');
+                $brand = $normalizedRow['brand'] ?? null;
+                $model = $normalizedRow['model'] ?? null;
+                $serialNumber = $normalizedRow['serial_number'] ?? null;
+                $purchaseDate = $normalizedRow['purchase_date'] ?? null;
+                $warrantyExpiry = $normalizedRow['waranty_expiry'] ?? null;
+                $status = strtolower($normalizedRow['status'] ?? 'active');
+                $condition = strtolower($normalizedRow['condition'] ?? 'normal');
+
+                // 🔹 Skip jika semua kolom utama kosong
+                if (empty($deviceType) && empty($brand) && empty($model) && empty($serialNumber)) {
+                    $this->importResult['skipped']++;
+                    continue;
+                }
+
+                // 🔹 Validasi enum
+                $allowedDevice = ['laptop', 'pc', 'printer', 'server', 'mouse', 'keyboard'];
+                $allowedStatus = ['active', 'repair', 'spare'];
+                $allowedCondition = ['normal', 'minor issue', 'major issue'];
+
+                if (!in_array($deviceType, $allowedDevice)) {
+                    Log::warning("❌ Device type '{$deviceType}' tidak valid di baris " . ($index + 2));
+                    $this->importResult['skipped']++;
+                    continue;
+                }
+
+                if (!in_array($status, $allowedStatus)) {
+                    Log::warning("❌ Status '{$status}' tidak valid di baris " . ($index + 2));
+                    $this->importResult['skipped']++;
+                    continue;
+                }
+
+                if (!in_array($condition, $allowedCondition)) {
+                    Log::warning("❌ Condition '{$condition}' tidak valid di baris " . ($index + 2));
+                    $this->importResult['skipped']++;
+                    continue;
+                }
+
+                // 🔹 Parse tanggal (kalau null → tetap null)
+                $purchaseDate = $this->parseDate($purchaseDate);
+                $warrantyExpiry = $this->parseDate($warrantyExpiry);
+
+                // 🔹 Simpan ke tabel hardware
+                $hardware = Hardware::create([
+                    'user_id' => $this->userId,
+                    'departemen_id' => $this->departemenId,
+                    'device_type' => $deviceType,
+                    'brand' => $brand,
+                    'model' => $model,
+                    'serial_number' => $serialNumber,
+                    'purchase_date' => $purchaseDate,
+                    'waranty_expiry' => $warrantyExpiry,
+                    'status' => $status,
+                    'condition' => $condition,
                 ]);
-            }
-        }
 
-        foreach ($rows as $index => $row) {
-            // Ambil isi per kolom
-            $ipAddress = $row['ip_address'] ?? null;
-            $namaPc    = $row['nama_pc'] ?? null;
-            $jenis     = $row['jenis'] ?? null;
-
-            // 🧹 Trim semua value agar lebih rapi
-            $ipAddress = trim((string) $ipAddress);
-            $namaPc    = trim((string) $namaPc);
-            $jenis     = trim(strtolower((string) $jenis));
-
-            // ⏭️ Skip baris kosong (jika semua kolom kosong)
-            if (empty($ipAddress) && empty($namaPc) && empty($jenis)) {
-                continue;
-            }
-
-            // 🚨 Validasi isi per baris
-            if (empty($ipAddress)) {
-                throw ValidationException::withMessages([
-                    'file' => 'The IP Address field is required at row ' . ($index + 1),
+                // 🔹 Simpan ke tabel hardware_spec
+                HardwareSpec::create([
+                    'hardware_id' => $hardware->id,
+                    'cpu' => $normalizedRow['cpu'] ?? null,
+                    'memory' => $normalizedRow['memory'] ?? null,
+                    'storage' => $normalizedRow['storage'] ?? null,
+                    'os_version' => $normalizedRow['os_version'] ?? null,
+                    'gpu' => $normalizedRow['gpu'] ?? null,
+                    'ip_address' => $normalizedRow['ip_address'] ?? null,
+                    'mac_address' => $normalizedRow['mac_address'] ?? null,
                 ]);
+
+                $this->importResult['success']++;
             }
 
-            if (empty($namaPc)) {
-                throw ValidationException::withMessages([
-                    'file' => 'Nama PC tidak boleh kosong pada baris ke-' . ($index + 1),
-                ]);
-            }
-
-            if (empty($jenis)) {
-                throw ValidationException::withMessages([
-                    'file' => 'The Device field is required at row ' . ($index + 1),
-                ]);
-            }
-
-            // ✅ Validasi jenis harus sesuai pilihan
-            $allowedJenis = ['pc', 'laptop', 'server', 'printer'];
-            if (!in_array($jenis, $allowedJenis)) {
-                throw ValidationException::withMessages([
-                    'file' => "Nilai jenis '{$jenis}' tidak valid pada baris ke-" . ($index + 1) .
-                            ". Hanya boleh: " . implode(', ', $allowedJenis)
-                ]);
-            }
-
-            // ✅ Simpan ke database
-            Hardware::create([
-                'ip_address'     => $ipAddress,
-                'nama_pc'        => $namaPc,
-                'jenis'          => $jenis,
-                'memori'         => $row['memori'] ?? null,
-                'merk'           => $row['merk'] ?? null,
-                'kondisi'        => $this->kondisi,
-                'user_id'        => $this->userId,
-                'departemen_id'  => $this->departemenId,
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw ValidationException::withMessages([
+                'file' => 'Terjadi kesalahan saat import: ' . $e->getMessage()
             ]);
         }
+
+        Log::info("✅ Import selesai: {$this->importResult['success']} baris sukses, {$this->importResult['skipped']} dilewati.");
     }
 
-    // 👇 ini penting untuk abaikan huruf besar kecil di header
     public function headingRow(): int
     {
-        return 1; // header ada di baris pertama
+        return 1;
+    }
+
+    // 🔹 Fungsi bantu parse tanggal
+    private function parseDate($value)
+    {
+        if (empty($value)) return null;
+
+        try {
+            // Excel date numeric
+            if (is_numeric($value)) {
+                return Carbon::instance(
+                    \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value)
+                )->format('Y-m-d');
+            }
+
+            // String date biasa
+            $parsed = Carbon::parse($value);
+            return $parsed->format('Y-m-d');
+        } catch (\Exception $e) {
+            Log::warning("⚠️ Format tanggal tidak valid: '{$value}'");
+            return null;
+        }
     }
 }

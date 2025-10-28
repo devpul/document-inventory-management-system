@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\Dokumen;
 use App\Models\Hardware;
+use App\Models\Software;
+use Illuminate\Database\Eloquent\Model;
 
 class Departemen extends Model
 {
@@ -27,5 +28,11 @@ class Departemen extends Model
     public function hardware()
     {
         return $this->hasMany(Hardware::class, 'departemen_id');
+    }
+
+    // departemen hasOne software
+    public function software()
+    {
+        return $this->hasOne(Software::class, 'software_id');
     }
 }

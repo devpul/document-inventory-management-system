@@ -44,7 +44,7 @@
         </div>
 
         {{-- Table --}}
-        <main class="px-6 bg-transparent flex-1">
+        <main class="px-6 bg-transparent flex-1 min-h-screen">
             <div class="bg-white rounded-2xl shadow p-6">
                 {{-- Search Bar + Filter --}}
                 <div class="mb-6 flex justify-between items-center">
@@ -64,11 +64,13 @@
                     </div>
 
                     <div class="flex items-center space-x-2">
-                        <label for="sortBy" class="text-sm font-medium">Sort</label>
+                        <label for="sortBy" class="font-medium">Sort By </label>
                         <select id="sortBy" class="rounded-lg px-2 py-2 border">
-                            <option value="ip_address">IP Address</option>
-                            <option value="nama_pc">Nama PC</option>
-                            <option value="merk">Merk</option>
+                            <option value="device_type">Hardware</option>
+                            <option value="departemen">Department</option>
+                            <option value="brand">Brand</option>
+                            <option value="model">Model</option>
+                            <option value="purchase_date">Purchase Date</option>
                         </select>
 
                         <select id="sortOrder" class="rounded-lg px-2 py-2 border">
@@ -77,6 +79,10 @@
                         </select>
                     </div>
                 </div>
+
+                <!-- modal -->
+
+
 
                 {{-- Table --}}
                 <table class="w-full text-left border-collapse">
@@ -87,13 +93,14 @@
                                 <th class="p-3">Owner</th>
                             @endif
                             <th class="p-3">Department</th>
-                            <th class="p-3">IP Address</th>
-                            <th class="p-3">Device Name</th>
-                            <th class="p-3">Memory</th>
+                            <th class="p-3">Hardware</th>
+                            <th class="p-3">Brand</th>
                             <th class="p-3">Model</th>
-                            <th class="p-3">Merk</th>
-                            <th class="p-3">Monitor Type</th>
-                            <th class="p-3">Device</th>
+                            <th class="p-3">Serial Number</th>
+                            <th class="p-3">Purchase Date</th>
+                            <th class="p-3">Warranty Expiry</th>
+                            <th class="p-3">Status</th>
+                            <th class="p-3">Condition</th>
                             <th class="p-3">Actions</th>
                         </tr>
                     </thead>
@@ -120,6 +127,12 @@
     <script>
         $(document).ready(function () {
             const userRole = "{{ Auth()->user()->role_id }}";
+
+            const route_detail = "{{ route('dashboard.detail_hardware', [':id']) }}";
+            const route_edit = "{{ route('dashboard.edit_hardware', [':id']) }}";
+            const route_delete = "{{ route('dashboard.delete_hardware', [':id']) }}";
+            const csrfToken    = "{{ csrf_token() }}";
+
             let query = "";
             let currentPage = 1;
 
@@ -137,21 +150,28 @@
 
                         if (res.data.length > 0) {
                             $.each(res.data, function (i, hw) {
+
+                                let detailUrl = route_detail.replace(':id', hw.id);
+                                let editUrl = route_edit.replace(':id', hw.id);
+                                let deleteUrl = route_delete.replace(':id', hw.id);
+
                                 rows += `
                                     <tr class="border-t hover:bg-gray-50 text-center">
                                         <td class="p-3">${no++}</td>
                                         ${userRole == 2 ? `<td class="p-3">${hw.user ? hw.user.nama : '-'}</td>` : ''}
                                         <td class="p-3">${hw.departemen ? hw.departemen.nama_departemen : '-'}</td>
-                                        <td class="p-3">${hw.ip_address ?? '-'}</td>
-                                        <td class="p-3">${hw.nama_pc ?? '-'}</td>
-                                        <td class="p-3">${hw.memori ?? '<span class="italic text-gray-500 text-sm">Not filled in</span>'}</td>
+                                        <td class="p-3">${hw.device_type ?? '-'}</td>
+                                        <td class="p-3">${hw.brand ?? '<span class="italic text-gray-500 text-sm">Not filled in</span>'}</td>
                                         <td class="p-3">${hw.model ?? '<span class="italic text-gray-500 text-sm">Not filled in</span>'}</td>
-                                        <td class="p-3">${hw.merk ?? '<span class="italic text-gray-500 text-sm">Not filled in</span>'}</td>
-                                        <td class="p-3">${hw.tipe_monitor ?? '<span class="italic text-gray-500 text-sm">Not filled in</span>'}</td>
-                                        <td class="p-3">${hw.jenis ? hw.jenis.toUpperCase() : '<span class="italic text-gray-500 text-sm">Not filled in</span>'}</td>
+                                        <td class="p-3">${hw.serial_number ?? '<span class="italic text-gray-500 text-sm">Not filled in</span>'}</td>
+                                         <td class="p-3">${hw.purchase_date ?? '<span class="italic text-gray-500 text-sm">Not filled in</span>'}</td>
+                                        <td class="p-3">${hw.waranty_expiry ??'<span class="italic text-gray-500 text-sm">Not filled in</span>'}</td>
+                                        <td class="p-3">${hw.status ??'<span class="italic text-gray-500 text-sm">Not filled in</span>'}</td>
+                                        <td class="p-3">${hw.condition ??'<span class="italic text-gray-500 text-sm">Not filled in</span>'}</td>
+                                        
                                         <td class="p-3 flex space-x-2 justify-center">
                                             <!-- DETAIL --> 
-                                            <a href="#">
+                                            <a href="${detailUrl}">
                                                 <div class="bg-gray-200 border flex items-center rounded-full p-2  hover:bg-gray-300 text-gray-600">
                                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
@@ -161,7 +181,7 @@
                                             </a>
 
                                             <!-- EDIT --> 
-                                            <a href="#">
+                                            <a href="${editUrl}">
                                                 <div class="bg-yellow-200 border flex items-center rounded-full p-2  hover:bg-yellow-300 text-yellow-600">
                                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
@@ -170,8 +190,8 @@
                                             </a>
 
                                             <!-- DELETE -->
-                                            <form action="#" method="POST">
-                                                <input type="hidden" name="_token" value="$#">
+                                            <form action="${deleteUrl}" method="POST">
+                                                <input type="hidden" name="_token" value="${csrfToken}">
                                                 <input type="hidden" name="_method" value="DELETE">
 
                                                 <button type="submit" onclick="return confirm('Yakin ingin menghapus?')">

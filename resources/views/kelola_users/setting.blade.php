@@ -19,6 +19,7 @@
                     <form class="flex" action="{{ route('dashboard.manage_update_user', $user->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
+                        <input type="hidden" name="redirect_to" value="main_menu">
 
                         <div class="flex flex-col justify-between w-[100%]">
                             {{-- header-profile --}}
@@ -68,7 +69,7 @@
                                     
                                     @if(auth()->user()->role_id == 1)
                                         <label class=" font-bold">Hak Akses</label>
-                                        <input name="role_id" value="User" readonly></input>
+                                        <input name="role_id" value="1" readonly></input>
                                     @endif
 
                                     @if(auth()->user()->role_id == 2)

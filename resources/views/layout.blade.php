@@ -15,11 +15,12 @@
   <style>
     
     input, select, textarea{
-      background-color: #eee;
+      background-color: #f8fafc;;
       border-radius: 5px;
       transition: all 0.3s ease;
       padding: 10px 15px !important;
       outline:none;
+      border:1px solid #ebecee;
     }
 
     input:focus, textarea:focus{
@@ -33,12 +34,27 @@
     thead{
         background-color: #eee !important;
     }
+
+    #aside{
+        transition: all 0.3s ease;
+    }
+    
+
+    #aside.active{
+        width: 70px;
+        transition: all 0.3s ease;
+    }
+
+    #aside .logo-name.active{
+        display: none;
+        transition: all 0.3s ease;
+    }
   </style>
 </head>
 <body class="bg-gray-100 min-h-screen">
   
     <!-- Wrapper -->
-    <div class="flex min-h-screen">
+    <div class="flex min-h-screen relative">
         {{-- SweetAlert untuk flash message --}}
         @if(session('welcome'))
             <script>
@@ -47,8 +63,8 @@
                     title: 'Halo, Selamat Datang {{ ucfirst(Auth()->user()->role->nama_role) }}',
                     text: "{{ session('welcome') }}",
                     confirmButtonColor: '#8bc34a',
-                    showConfirmButton: true,   // tampilkan tombol OK
-                    timer: null                // hilangkan auto close
+                    showConfirmButton: true,   
+                    timer: null               
                 })
             </script>
         @endif
@@ -59,10 +75,10 @@
                     icon: 'success',
                     title: 'Berhasil!',
                     text: "{{ session('success') }}",
-                    iconColor: '#8bc34a',    // hijau cerah untuk icon
+                    iconColor: '#8bc34a',   
                     confirmButtonColor: '#8bc34a',
-                    showConfirmButton: true,   // tampilkan tombol OK
-                    timer: null                // hilangkan auto close
+                    showConfirmButton: true,   
+                    timer: null               
                 })
             </script>
         @endif
@@ -73,10 +89,10 @@
                     icon: 'success',
                     title: 'Berhasil Edit!',
                     text: "{{ session('success_edit') }}",
-                    iconColor: '#fbc02d',  // kuning tua untuk icon
+                    iconColor: '#fbc02d',  
                     confirmButtonColor: '#fbc02d',
-                    showConfirmButton: true,   // tampilkan tombol OK
-                    timer: null                // hilangkan auto close
+                    showConfirmButton: true, 
+                    timer: null             
                 })
             </script>
         @endif
@@ -87,8 +103,8 @@
                     icon: 'error',
                     title: 'Oops...',
                     text: "{{ session('failed') }}",
-                    showConfirmButton: true,   // tampilkan tombol OK
-                    timer: null                // hilangkan auto close
+                    showConfirmButton: true,   
+                    timer: null              
                 })
             </script>
         @endif
@@ -97,7 +113,7 @@
         @yield('content')
 
 
-        {{-- ✅ Stack script (semua script dari @push akan muncul di sini) --}}
+        <!-- stack script -->
         @stack('scripts')
     </div>
 </body>

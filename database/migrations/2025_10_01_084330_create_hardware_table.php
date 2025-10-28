@@ -20,17 +20,14 @@ return new class extends Migration
             $table->unsignedBigInteger('departemen_id');
             $table->foreign('departemen_id')->references('id')->on('departemen')->onDelete('cascade');
 
-            $table->string('ip_address');
-            $table->string('nama_pc')->nullable();
-            $table->string('memori')->nullable();
-            $table->string('model')->nullable();
-            $table->string('merk')->nullable();
-            $table->enum('kondisi', ['ok', 'rusak'])->default('ok');
-            $table->string('tipe_monitor')->nullable();
-            $table->enum('jenis', ['pc', 'laptop', 'server', 'printer']);
-
-
-            $table->timestamps();
+            $table->enum('device_type', ['laptop', 'pc', 'printer', 'server', 'mouse', 'keyboard']);
+            $table->string('brand');   
+            $table->string('model');   
+            $table->text('serial_number');   
+            $table->date('purchase_date');   
+            $table->date('waranty_expiry');   
+            $table->enum('status', ['active', 'repair', 'spare']);
+            $table->enum('condition', ['normal', 'minor issue', 'major issue']);
         });
     }
 

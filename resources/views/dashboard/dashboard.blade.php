@@ -21,11 +21,11 @@
             
 
             <!-- Main -->
-            <main class="p-6 relative flex-grow min-h-screen">
+            <main class="p-6 relative min-h-screen">
                 <!-- Card-Group -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
                     <!-- Card 1 -->
-                    <div class="bg-blue-100 transition-all duration-300 rounded-2xl shadow-md p-6 ">
+                    <div class="bg-blue-100  transition-all duration-300 rounded-2xl shadow-md p-6 ">
                         <a href="{{ route('dashboard.documents') }}">
                             <div class="flex justify-between">
                                 <div>
@@ -65,7 +65,6 @@
                         </a>
                     </div>
 
-                    @if( auth()->user()->role_id == 1)
                         <div class="bg-green-100 transition-all duration-300 rounded-2xl shadow p-6 ">
                             <a>
                                  <div class="flex justify-between">
@@ -83,21 +82,10 @@
                                 </div>
                             </a>
                         </div>
-                    @endif
-
-                    <!-- Card 3 -->
-                    @if( auth()->user()->role_id == 2)
-                        <div class="bg-emerald-500 hover:bg-emerald-600 transition-all duration-300 rounded-2xl shadow p-6 ">
-                            <a href="{{ route('dashboard.manage_users') }}">
-                                <h2>Total User</h2>
-                                <p class="text-2xl font-bold">{{ $total_user }}</p>
-                            </a>
-                        </div>
-                    @endif
                 </div>
 
                 <!-- Table 1 -->
-                <div class="bg-white rounded-2xl shadow p-6">            
+                <div class="bg-white shadow-2xl shadow-indigo-100 rounded-2xl shadow p-6">            
                     <h2 class="text-lg font-semibold mb-4 ml-3">Dokumen Terbaru 📁</h2>
                     <div class="mt-5">
                         <table class="w-full text-left border-collapse">

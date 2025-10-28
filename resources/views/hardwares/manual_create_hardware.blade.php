@@ -89,17 +89,7 @@
                             @enderror
                         </div>
 
-                        <div class="input-group flex flex-col space-y-3">
-                            <label>Status</label>
-                            <select name="kondisi" required>
-                                <option value="" disabled selected>Select hardware condition</option>
-                                <option value="ok">GOOD</option>
-                                <option value="rusak">BROKEN</option>
-                            </select>
-                            @error('kondisi')
-                                <div class="text-red-500 text-sm mt-1">{{ $message }}</div>
-                            @enderror
-                        </div>
+                    
 
                         <div class="input-group flex flex-col space-y-3">
                             <label for="nama_pc">Device Name</label>

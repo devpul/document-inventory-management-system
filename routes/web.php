@@ -6,16 +6,14 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Dashboard\DashboardHardware;
 use App\Http\Controllers\Hardware\HardwareController;
+use App\Http\Controllers\Software\SoftwareController;
 use App\Http\Controllers\Documents\DocumentController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\ManageUsers\ManageUsersController;
 
-// Route::get('/', function () {
-//     return view('auth.login');
-// });
+
 
 // ====================================== AUTH
-
 Route::get('/', [LoginController::class, 'index'])->name('login');
 
 Route::prefix('auth')->name('auth.')->group(function(){
@@ -27,7 +25,6 @@ Route::prefix('auth')->name('auth.')->group(function(){
 
     Route::post('/user/logout', [LoginController::class, 'logout'])->name('logout');
 });
-
 
 
 // ====================================== DASHBOARD
@@ -82,18 +79,29 @@ Route::middleware(['auth'])->prefix('dashboard')->name('dashboard.')->group(func
     Route::get('/manage-users/search', [ManageUsersController::class, 'search'])->name('manage_users_search');
 
 
+    // ====================================== HARDWARES
     Route::get('/hardware-dashboard', [DashboardHardware::class, 'index'])->name('index_dashboard_hardware');
-
-    Route::get('/hardwares', [HardwareController::class, 'index'])->name('index_hardwares');    
-    Route::get('/hardware/import-hardware', [HardwareController::class, 'create'])->name('create_hardware');    
-    // MANUAL CREATE / POST
+    
+    Route::get('/hardwares', [HardwareController::class, 'index'])->name('index_hardwares');
+    Route::get('/hardware/detail-hardware/{id}', [HardwareController::class, 'detail'])->name('detail_hardware');
+    Route::get('/hardware/edit-hardware/{id}', [HardwareController::class, 'edit'])->name('edit_hardware');
+    Route::put('/hardware/update-hardware/{id}', [HardwareController::class, 'update'])->name('update_hardware');
+    Route::delete('/hardware/delete-hardware/{id}', [HardwareController::class, 'destroy'])->name('delete_hardware');
+    Route::get('/hardware/import-hardware', [HardwareController::class, 'create'])->name('create_hardware');
+    Route::post('/hardware/import', [HardwareController::class, 'import'])->name('import_hardware');
     Route::get('/hardware/create-hardware', [HardwareController::class, 'manualCreate'])->name('manualCreate_hardware');    
     Route::post('/hardware/store-hardware', [HardwareController::class, 'store'])->name('store_hardware');
-    
-    Route::post('/hardware/import', [HardwareController::class, 'import'])->name('import_hardware');
-    // --------------------- SEARCH
-    Route::get('/dashboard/hardwares/search', [HardwareController::class, 'search'])
-    ->name('hardwares_search');
+    Route::get('/hardwares/search', [HardwareController::class, 'search'])->name('hardwares_search');
+
+
+    // ====================================== SOFTWARES
+    Route::get('/softwares', [SoftwareController::class, 'index'])->name('index_softwares');
+    Route::get('/software/search', [SoftwareController::class, 'search'])->name('search_software');
+    Route::get('/software/detail-software/{id}', [SoftwareController::class, 'detail'])->name('detail_software');
+    Route::get('/software/edit-software/{id}', [SoftwareController::class, 'edit'])->name('edit_software');
+    Route::put('/software/update-software/{id}', [SoftwareController::class, 'update'])->name('update_software');
+    Route::delete('/software/delete-software/{id}', [SoftwareController::class, 'destroy'])->name('delete_software');
+    Route::post('/software/import-software', [SoftwareController::class, 'import'])->name('import_software');
 });
 
 

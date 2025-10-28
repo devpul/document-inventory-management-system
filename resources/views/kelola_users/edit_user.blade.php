@@ -21,6 +21,7 @@
                     <form class="flex" action="{{ route('dashboard.manage_update_user', $user->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
+                        <input type="hidden" name="redirect_to" value="main_menu">
 
                         <div class="flex flex-col justify-between w-[100%]">
                             {{-- header-profile --}}

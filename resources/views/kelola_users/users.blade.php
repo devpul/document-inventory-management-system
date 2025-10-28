@@ -1,9 +1,7 @@
 @extends('layout')
-@section('title', 'Kelola User')
+
 
 @section('content')
-    <!-- Sidebar -->
-    @include('partials.sidebar')
 
     <!-- Content -->
     <div class="flex-1 flex flex-col">
@@ -20,6 +18,10 @@
                     <a href="{{ route('dashboard.manage_create_user') }}"
                     class="border border-blue-600 py-2 px-5 rounded-lg text-white bg-blue-600 font-semibold cursor-pointer hover:bg-blue-700 hover:transition duration-300">
                     Create User
+                    </a>
+                    <a href="{{ route('dashboard.main_menu') }}"
+                    class="border border-red-600 py-2 px-5 rounded-lg text-white bg-red-600 font-semibold cursor-pointer hover:bg-red-700 hover:transition duration-300">
+                    Cancel
                     </a>
                 </div>
             </div>
@@ -47,10 +49,10 @@
                     <thead>
                         <tr>
                             <th class="p-3">#</th>
-                            <th class="p-3">Nama</th>
+                            <th class="p-3">Name</th>
                             <th class="p-3">Email</th>
                             <th class="p-3">Role</th>
-                            <th class="p-3">Aksi</th>
+                            <th class="p-3">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="userTable">

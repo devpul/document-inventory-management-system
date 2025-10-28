@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\Hardware;
 
+use Exception;
+use App\Models\Users;
+
 use App\Models\Hardware;
 use App\Models\Departemen;
-
 use Illuminate\Http\Request;
 use App\Imports\HardwareImport;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use Exception;
 use Illuminate\Foundation\Auth\User;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -39,7 +41,7 @@ class HardwareController extends Controller
             $users = User::get();
         }
 
-        $kondisi_hardware = Hardware::where('kondisi')->first();
+        $kondisi_hardware = Hardware::where('condition')->first();
         $departemens = Departemen::get();
 
         return compact('users', 'departemens', 'kondisi_hardware');
@@ -57,24 +59,32 @@ class HardwareController extends Controller
             'file' => 'required|mimes:xlsx,xls,csv',
             'user_id' => 'required|exists:users,id',
             'departemen_id' => 'required|exists:departemen,id',
-            'kondisi' => 'required|in:ok,rusak'
-        ],[
+        ], [
             'file.required' => 'Please import the file!',
-            'file.mimes' => 'Only excel and csv file are allowed!',
+            'file.mimes' => 'Only Excel and CSV files are allowed!',
             'user_id.required' => 'Please select user!',
             'departemen_id.required' => 'Please select department!',
             'departemen_id.exists' => 'There is no department!',
-            'kondisi.required' => 'Condition must be filled!',
         ]);
 
-        $userId = $request->input('user_id');
-        $departemenId = $request->input('departemen_id');
-        $kondisi = $request->input('kondisi');
+        try {
+            $userId = $request->input('user_id');
+            $departemenId = $request->input('departemen_id');
 
-        Excel::import(new HardwareImport($userId, $departemenId, $kondisi), $request->file('file'));
+            Excel::import(new HardwareImport($userId, $departemenId), $request->file('file'));
 
-        return back()->with('success', 'Data hardware berhasil diimport!');
+            return redirect()
+            ->back()
+            ->with('success', 'Data hardware berhasil diimport!');
+    } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
+        // Tangkap error validasi Excel
+        return redirect()->back()->with('error', 'Validasi gagal: ' . $e->getMessage());
+    } catch (\Exception $e) {
+        // Tangkap error umum (seperti device_type tidak valid)
+        return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
     }
+    }
+
 
     public function manualCreate()
     {
@@ -128,7 +138,6 @@ class HardwareController extends Controller
         }
     }
 
-   
 
     public function search(Request $request)
     {
@@ -137,11 +146,11 @@ class HardwareController extends Controller
         // ✅ Filter data sesuai role
         if (auth()->user()->role_id == 1) {
             // User biasa → hanya datanya sendiri
-            $query = Hardware::with(['user', 'departemen'])
+            $query = Hardware::with(['user', 'departemen', 'hardware_spec'])
                 ->where('user_id', $ownerId);
         } else {
             // Admin → semua data
-            $query = Hardware::with(['user', 'departemen']);
+            $query = Hardware::with(['user', 'departemen', 'hardware_spec']);
         }
 
         // ✅ Search
@@ -149,15 +158,17 @@ class HardwareController extends Controller
             $search = $request->q;
 
             $query->where(function ($q) use ($search) {
-                $q->where('ip_address', 'LIKE', "%{$search}%")
-                    ->orWhere('nama_pc', 'LIKE', "%{$search}%")
-                    ->orWhere('merk', 'LIKE', "%{$search}%")
-                    ->orWhere('memori', 'LIKE', "%{$search}%")
+                $q->where('device_type', 'LIKE', "%{$search}%")
+                    ->orWhere('brand', 'LIKE', "%{$search}%")
                     ->orWhere('model', 'LIKE', "%{$search}%")
-                    ->orWhere('tipe_monitor', 'LIKE', "%{$search}%")
-                    ->orWhere('jenis', 'LIKE', "%{$search}%")
+                    ->orWhere('serial_number', 'LIKE', "%{$search}%")
+                    ->orWhere('purchase_date', 'LIKE', "%{$search}%")
+                    ->orWhere('waranty_expiry', 'LIKE', "%{$search}%")
                     ->orWhereHas('departemen', function ($dept) use ($search) {
                         $dept->where('nama_departemen', 'LIKE', "%{$search}%");
+                    })
+                    ->orWhereHas('user', function ($usr) use ($search) {
+                        $usr->where('nama', 'LIKE', "%{$search}%");
                     });
             });
         }
@@ -169,13 +180,12 @@ class HardwareController extends Controller
         // Hanya kolom berikut yang boleh di-sort
         $allowedSorts = [
             'id',
-            'ip_address',
-            'nama_pc',
-            'merk',
-            'memori',
+            'device_type',
+            'brand',
             'model',
-            'tipe_monitor',
-            'jenis'
+            'serial_number',
+            'purchase_date',
+            'waranty_expiry',
         ];
 
         if (in_array($sortBy, $allowedSorts)) {
@@ -191,13 +201,14 @@ class HardwareController extends Controller
         $hardwares->getCollection()->transform(function ($hw) {
             return [
                 'id'            => $hw->id,
-                'ip_address'    => $hw->ip_address,
-                'nama_pc'       => $hw->nama_pc,
-                'memori'        => $hw->memori,
+                'device_type'       => $hw->device_type,
+                'brand'        => $hw->brand,
                 'model'         => $hw->model,
-                'merk'          => $hw->merk,
-                'tipe_monitor'  => $hw->tipe_monitor,
-                'jenis'         => $hw->jenis,
+                'serial_number'          => $hw->serial_number,
+                'purchase_date'  => $hw->purchase_date,
+                'waranty_expiry'         => $hw->waranty_expiry,
+                'status'         => $hw->status,
+                'condition'         => $hw->condition,
                 'user'          => $hw->user ? [
                                         'nama' => $hw->user->nama
                                     ] : null,
@@ -208,5 +219,119 @@ class HardwareController extends Controller
         });
 
         return response()->json($hardwares);
+    }
+
+
+    public function detail($id)
+    {
+        $hardware = Hardware::with('user','departemen', 'hardware_spec')
+                            ->where('id' , '=', $id)
+                            ->first();
+
+        return view('hardwares.detail_hardware', compact('hardware'));
+    }
+
+    public function edit($id)
+    {
+        $departments = Departemen::get();
+
+        $users = Users::distinct()->get();
+
+        $hardware = Hardware::with('user','departemen', 'hardware_spec')
+                            ->where('id' , '=', $id)
+                            ->first();
+
+        // Ambil enum dari kolom 'device_type'
+        $deviceEnum = DB::select("SHOW COLUMNS FROM hardware WHERE Field = 'device_type'");
+        preg_match('/enum\((.*)\)/', $deviceEnum[0]->Type, $matchesStatus);
+        $devices = str_getcsv($matchesStatus[1], ',', "'");
+        
+        // Ambil enum dari kolom 'status'
+        $statusEnum = DB::select("SHOW COLUMNS FROM hardware WHERE Field = 'status'");
+        preg_match('/enum\((.*)\)/', $statusEnum[0]->Type, $matchesStatus);
+        $statuses = str_getcsv($matchesStatus[1], ',', "'");
+
+        // Ambil enum dari kolom 'condition'
+        $conditionEnum = DB::select("SHOW COLUMNS FROM hardware WHERE Field = 'condition'");
+        preg_match('/enum\((.*)\)/', $conditionEnum[0]->Type, $matchesCondition);
+        $conditions = str_getcsv($matchesCondition[1], ',', "'");
+
+        return view('hardwares.edit_hardware', compact('hardware', 'departments', 'users', 'statuses', 'conditions', 'devices'));
+    }
+
+
+     public function update(Request $request, $id)
+    {
+        $hardware = Hardware::with( 'hardware_spec')->find($id);
+        
+        $validated = $request->validate([
+            // table hardware
+            'user_id' => 'nullable|string|exists:users,id',
+            'departemen_id' => 'nullable|string|exists:departemen,id',
+            'device_type' => 'nullable|in:laptop,pc,printer,server,mouse,keyboard',
+            'brand' => 'nullable|string',
+            'model' => 'nullable',
+            'serial_number' => 'nullable',
+            'purchase_date' => 'nullable',
+            'waranty_expiry' => 'nullable',
+            'status' => 'nullable|in:active,repair,spare',
+            'condition' => 'nullable',
+
+            // table hardware_spec
+            'cpu' => 'nullable',
+            'memory' => 'nullable|string',
+            'storage' => 'nullable|string',
+            'os_version' => 'nullable|string',
+            'gpu' => 'nullable|string',
+            'ip_address' => 'nullable',
+            'mac_address' => 'nullable',
+        ]);
+
+        try{
+            $hardware->update($request->only(
+            [
+                    'user_id' => 'user_id',
+                    'departemen_id' => 'departemen_id',
+                    'device_type' => 'device_type',
+                    'brand' => 'brand',
+                    'model' => 'model',
+                    'serial_number' => 'serial_number',
+                    'purchase_date' => 'purchase_date',
+                    'waranty_expiry' => 'waranty_expiry',
+                    'status' => 'status',
+                    'condition' => 'condition',
+                ]
+            ));
+
+            $hardware->hardware_spec->update($request->only(
+            [
+                    'cpu' => 'cpu',
+                    'memory' => 'memory',
+                    'storage' => 'storage',
+                    'os_version' => 'os_version',
+                    'gpu' => 'gpu',
+                    'ip_address' => 'ip_address',
+                    'mac_address' => 'mac_address',
+                ]
+            )); 
+            
+            return redirect()->route('dashboard.index_hardwares')->with('success_edit', 'Data has been updated successfully!');
+        }catch(\Exception $e){
+            //  return redirect()->route('dashboard.index_hardwares')->with('error', $e->getMessage());
+            return response()->json($e->getMessage());
+        }
+    }
+
+
+    public function destroy($id)
+    {
+        $software = Hardware::find($id);
+
+        try{
+            $software->delete();
+            return redirect()->route('dashboard.index_hardwares')->with('success', 'Data has been deleted successfully!');
+        }catch(\Exception $e){
+            return redirect()->route('dashboard.index_hardwares')->with('error', $e->getMessage());
+        }
     }
 }

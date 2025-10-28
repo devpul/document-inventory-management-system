@@ -97,92 +97,81 @@ class ManageUsersController extends Controller
         }
     }
     
-    public function edit($id) 
-    {
-        $user = Users::findOrFail($id);
+    public function edit($id)
+{
+    $user = Users::findOrFail($id);
+    return view('kelola_users.edit_user', compact('user'));
+}
 
-        return view('kelola_users.edit_user',  compact('user'));
-    }
+// setting main menu
+public function setting($id)
+{
+    $user = Users::findOrFail($id);
+    return view('kelola_users.setting', compact('user'));
+}
 
-    // setting main menu
-    public function setting($id)
-    {
-        $user = Users::findOrFail($id);
+public function update(Request $request, $id)
+{
+    $user = Users::findOrFail($id);
 
-        return view('kelola_users.setting',  compact('user'));
-    }
+    $validated_data = $request->validate([
+        'image'      => 'nullable|image|max:1024',
+        'role_id'    => 'required|string',
+        'nama'       => 'required|string',
+        'password'   => 'nullable|string|min:6',
+        'email'      => 'nullable|string|email',
+        'no_telepon' => 'nullable|string',
+        'redirect_to' => 'nullable|string' // tambahkan parameter ini
+    ]);
 
-    public function update(Request $request, $id)
-    {
-        $user = Users::findOrFail($id);
+    try {
+        // Proses upload gambar baru
+        if ($request->hasFile('image')) {
+            if ($user->image) {
+                Storage::disk('public')->delete('profile-image/' . $user->image);
+            }
 
-        $validated_data = $request->validate([
-            'image'      => 'nullable|image|max:1024',
-            'role_id'    => 'required|string',
-            'nama'       => 'required|string',
-            'password'   => 'nullable|string|min:6', // kasih minimal biar aman
-            'email'      => 'nullable|string|email',
-            'no_telepon' => 'nullable|string',
+            $file = $request->file('image');
+            $filename = time() . '.' . $file->getClientOriginalExtension();
+            $file->storeAs('profile-image', $filename, 'public');
+            $validated_data['image'] = $filename;
+        } else {
+            unset($validated_data['image']);
+        }
+
+        // Proses password
+        if (empty($validated_data['password'])) {
+            unset($validated_data['password']);
+        } else {
+            $validated_data['password'] = bcrypt($validated_data['password']);
+        }
+
+        // Update data user
+        $user->update([
+            'role_id'    => $validated_data['role_id'] ?? $user->role_id,
+            'nama'       => $validated_data['nama'],
+            'email'      => $validated_data['email'] ?? $user->email,
+            'no_telepon' => $validated_data['no_telepon'] ?? null,
+            'image'      => $validated_data['image'] ?? $user->image,
+            'password'   => $validated_data['password'] ?? $user->password,
         ]);
 
-        try {
-            // kalau ada upload file baru
-            if ($request->hasFile('image')) {
-                if ($user->image) {
-                    Storage::disk('public')->delete('profile-image/' . $user->image);
-                }
-
-                $file = $request->file('image');
-                $filename = time() . '.' . $file->getClientOriginalExtension();
-                $file->storeAs('profile-image', $filename, 'public');
-
-                $validated_data['image'] = $filename;
-            } else {
-                unset($validated_data['image']);
-            }
-
-            // kalau password kosong, jangan update password
-            if (empty($validated_data['password'])) {
-                unset($validated_data['password']);
-            } else {
-                $validated_data['password'] = bcrypt($validated_data['password']);
-            }
-
-            // cek role user login
-            if (auth()->user()->role_id == 1) {
-                $user->update([
-                    'nama'       => $validated_data['nama'],
-                    'email'      => $validated_data['email'] ?? $user->email,
-                    'no_telepon' => $validated_data['no_telepon'] ?? null,
-                    'image'      => $validated_data['image'] ?? $user->image,
-                    'password'   => $validated_data['password'] ?? $user->password,
-                ]);
-
-                return redirect()
-                ->route('dashboard.manage_edit_user', Auth()->user()->id)
-                ->with('success_edit', 'Anda Berhasil Mengupdate Data Profile.');
-            }
-
-            if (auth()->user()->role_id == 2) {
-                $user->update([
-                    'role_id'    => $validated_data['role_id'],
-                    'nama'       => $validated_data['nama'],
-                    'email'      => $validated_data['email'] ?? $user->email,
-                    'no_telepon' => $validated_data['no_telepon'] ?? null,
-                    'image'      => $validated_data['image'] ?? $user->image,
-                    'password'   => $validated_data['password'] ?? $user->password,
-                ]);
-
-                return redirect()
+        // Redirect sesuai parameter
+        if ($request->redirect_to == 'main_menu') {
+            return redirect()
+                ->route('dashboard.main_menu')
+                ->with('success_edit', 'Profil berhasil diperbarui.');
+        } else {
+            return redirect()
                 ->route('dashboard.manage_users')
-                ->with('success_edit', 'Anda Berhasil Mengupdate Data Profile.');
-            }
-
-            
-        } catch (\Exception $e) {
-            return response()->json(['Gagal' => $e->getMessage()]);
+                ->with('success_edit', 'Data user berhasil diperbarui.');
         }
+
+    } catch (\Exception $e) {
+        return response()->json(['Gagal' => $e->getMessage()]);
     }
+}
+
 
     public function drop($id)
     {   

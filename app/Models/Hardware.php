@@ -14,15 +14,17 @@ class Hardware extends Model
     protected $fillable = [
         'user_id',
         'departemen_id',
-        'ip_address',
-        'nama_pc',
-        'memori',
+        'device_type',
+        'brand',
         'model',
-        'merk',
-        'kondisi',
-        'tipe_monitor',
-        'jenis',
+        'serial_number',
+        'purchase_date',
+        'waranty_expiry',
+        'status',
+        'condition',
     ];
+
+    public $timestamps = false;
 
     // hardware belongs to user
     public function user()
@@ -34,5 +36,10 @@ class Hardware extends Model
     public function departemen()
     {
         return $this->belongsTo(Departemen::class, 'departemen_id');
+    }
+
+    public function hardware_spec()
+    {
+        return $this->hasOne(HardwareSpec::class , 'hardware_id');
     }
 }
